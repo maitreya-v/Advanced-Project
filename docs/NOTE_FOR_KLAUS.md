@@ -1,8 +1,8 @@
-Hi Professor Mueller,
+Hi Professor Mueller and Rikathi,
 
-Here is an example of the peripheral nodes in the causal-chain view. In the 2026 age-8 graph, the selected path goes from Diagnosis Status through Treatment Access, Medication Treatment, Symptom Severity, and Functional Impairment to Quality of Life. When Medication Treatment is the current node, the view also shows Treatment Adherence → Medication Treatment and Medication Treatment → Treatment Side Effects as dashed peripheral connections. The highlighted path remains the sequence followed by the story, while the peripheral nodes show its immediate context. All arrows retain the direction recorded in the graph.
+Professor Mueller, the attached screenshot shows a 2026 age-8 path from Diagnosis Status to Quality of Life. At Medication Treatment, two peripheral connections appear: Treatment Adherence → Medication Treatment and Medication Treatment → Treatment Side Effects. They are dashed to distinguish them from the selected path, and the arrows retain their original directions.
 
-I have attached a screenshot of the Medication Treatment step to illustrate the path and its nearby connections.
+Thank you, Rikathi, for the detailed feedback and revised abstract. We will use the attached template, improve the paper's flow and figures, add Related Work, and stay within the page limit. We will discuss the proposed title, decide on the first author, and coordinate the abstract submission by November 23.
 
 Best,
 Maitreya
