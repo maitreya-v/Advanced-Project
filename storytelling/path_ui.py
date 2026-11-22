@@ -98,7 +98,7 @@ def render_route_stories(snapshot: dict, start: str, end: str, max_hops: int, mi
         key=f"route_choice_{year}_{age}_{start}_{end}_{max_hops}_{minimum_strength}",
     )
     route = choices[route_id]
-    st.caption("The player below isolates this route. Return to Full graph and endpoints to choose another start or end.")
+    st.caption("The player follows the selected route and shows direct neighboring nodes around the current step. Return to Full graph and endpoints to choose another start or end.")
     with st.expander("See every route option"):
         st.dataframe([{"Steps": item["hop_count"], "Route": " → ".join(item["node_ids"]),
                        "Domains": " → ".join(item["domains"])} for item in paths], hide_index=True, width="stretch")

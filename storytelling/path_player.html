@@ -25,10 +25,11 @@ h1 { font: 600 25px/1.3 Georgia, serif; margin: 8px 0; }
 .canvas { border-right: 1px solid #e3e9e4; background: #fbfcf9; }
 .graph-tools { padding: 12px 16px; display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 11px; color: #71837a; }
 .graph-tools button { font-size: 11px; padding: 5px 10px; }
-#graph { height: 410px; }
+#graph { height: 500px; }
 .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; padding: 12px 16px 18px; color: #687f73; }
 .line { display: inline-block; width: 17px; border-top: 3px solid #48a88d; vertical-align: middle; margin-right: 5px; }
 .minus { border-color: #cf7b8a; }
+.peripheral-line { border-top: 2px dashed #9eaa9e; }
 .reading { padding: 24px 28px; min-height: 440px; max-height: 530px; overflow-y: auto; background: #fffefb; }
 h2 { font: 600 24px/1.3 Georgia, serif; margin: 10px 0 18px; color: #284a3e; }
 #narration { font: 17px/1.9 Georgia, serif; color: #405349; white-space: pre-line; }
@@ -48,20 +49,20 @@ summary { cursor: pointer; font-weight: 650; color: #3d7767; }
 #progress { font-size: 12px; color: #688175; }
 .note { padding: 14px 22px; background: #f8faf6; border-top: 1px solid #e3e9e4; font-size: 11px; color: #79877a; }
 .vis-tooltip { position: absolute; visibility: hidden; max-width: 300px; padding: 10px; white-space: pre-wrap; background: white; border: 1px solid #d4e0d7; border-radius: 8px; box-shadow: 0 4px 14px #203a4322; font: 12px/1.6 system-ui; pointer-events: none; z-index: 20; }
-@media (max-width: 780px) { .layout { grid-template-columns: 1fr; } .canvas { border-right: 0; border-bottom: 1px solid #e3e9e4; } #graph { height: 330px; } .reading { min-height: 260px; max-height: 420px; padding: 20px; } h1 { font-size: 22px; } }
+@media (max-width: 780px) { .layout { grid-template-columns: 1fr; } .canvas { border-right: 0; border-bottom: 1px solid #e3e9e4; } #graph { height: 440px; } .reading { min-height: 260px; max-height: 420px; padding: 20px; } h1 { font-size: 22px; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
 </style>
 <script>/* VIS_LIBRARY */</script>
 </head>
 <body>
-<main class="player" aria-label="Edge reasons, fictional examples and isolated directed path">
+<main class="player" aria-label="Edge reasons, fictional examples and directed path with peripheral nodes">
   <header class="header"><div class="eyebrow">One arrow · one reason · two tiny stories</div><h1 id="story-title"></h1><div class="scope" id="scope"></div></header>
   <nav class="breadcrumb" id="breadcrumb" aria-label="Ordered route"></nav>
   <div class="layout">
-    <section class="canvas" aria-label="Only the selected route">
-      <div class="graph-tools"><span>Only the selected path is shown</span><button id="fit">Fit path</button></div>
-      <div id="graph" aria-label="Isolated directed route"></div>
-      <div class="legend"><span><i class="line"></i>Positive sign</span><span><i class="line minus"></i>Negative sign</span><span>Width = authored strength · Glow = current step</span></div>
+    <section class="canvas" aria-label="Selected route and peripheral connections">
+      <div class="graph-tools"><span id="context-label"></span><button id="fit">Fit graph</button></div>
+      <div id="graph" aria-label="Directed route with direct neighbors of the focused node"></div>
+      <div class="legend"><span><i class="line"></i>Positive sign</span><span><i class="line minus"></i>Negative sign</span><span><i class="line peripheral-line"></i>Peripheral connection</span><span>Width = authored strength · Glow = current step</span></div>
     </section>
     <article class="reading" id="reading" aria-live="polite">
       <div class="eyebrow" id="chapter"></div><h2 id="chapter-title"></h2><div id="narration"></div><div class="explanation" id="explanation"></div>
@@ -95,6 +96,9 @@ const nodeItems = route.node_ids.map((nodeId, index) => {
 });
 const nodeSet = new vis.DataSet(nodeItems);
 const edgeSet = new vis.DataSet(DATA.graph.edges);
+const peripheralNodes = new Map(DATA.peripheral.nodes.map(node => [node.id, node]));
+let visiblePeripheralNodes = [];
+let visiblePeripheralEdges = [];
 const network = new vis.Network(byId('graph'), { nodes: nodeSet, edges: edgeSet }, {
   physics: false, layout: { improvedLayout: false },
   interaction: { dragNodes: false, hover: true, zoomView: true },
@@ -118,6 +122,32 @@ route.node_ids.forEach((nodeId, index) => {
 });
 function fit() {
   network.fit({ animation: reducedMotion ? false : { duration: 350, easingFunction: 'easeInOutQuad' } });
+}
+function showPeripheralConnections(focusIndex) {
+  const focus = nodeItems[focusIndex];
+  const nearbyEdges = DATA.peripheral.edges.filter(edge => edge.from === focus.id || edge.to === focus.id);
+  const nearbyIds = [...new Set(nearbyEdges.map(edge => edge.from === focus.id ? edge.to : edge.from))].sort();
+  edgeSet.remove(visiblePeripheralEdges);
+  nodeSet.remove(visiblePeripheralNodes);
+  visiblePeripheralNodes = nearbyIds;
+  visiblePeripheralEdges = nearbyEdges.map(edge => edge.id);
+  const direction = Math.floor(focusIndex / 3) === 0 ? -1 : 1;
+  nodeSet.add(nearbyIds.map((id, index) => ({
+    ...peripheralNodes.get(id), id, label: id.split(' ').join('\n'), shape: 'box',
+    x: focus.x + (index % 3 - 1) * 185,
+    y: focus.y + direction * (210 + Math.floor(index / 3) * 95),
+    margin: 8, widthConstraint: { minimum: 100, maximum: 135 },
+    font: { size: 11, color: '#63746b' }, borderWidth: 1,
+    color: { background: '#f7f8f5', border: '#aebcaf' },
+    shapeProperties: { borderDashes: [4, 4] }, fixed: true, physics: false,
+    title: `Peripheral node connected to ${focus.id}\n${peripheralNodes.get(id).title || ''}`,
+  })));
+  edgeSet.add(nearbyEdges.map(edge => ({
+    ...edge, width: 1.5, dashes: [4, 5],
+    color: { color: '#9eaa9e', highlight: '#788f7f', hover: '#788f7f' },
+    title: `Peripheral connection (outside the selected path)\n${edge.title || `${edge.from} → ${edge.to}`}`,
+  })));
+  byId('context-label').textContent = `${nearbyIds.length} peripheral ${nearbyIds.length === 1 ? 'node' : 'nodes'} connected to ${focus.id}`;
 }
 function pause() {
   playing = false;
@@ -156,6 +186,7 @@ function render() {
   byId('back').disabled = overview;
   byId('next').textContent = overview ? 'Begin story →' : recap ? 'Read again ↺' : reasoningMode ? 'Next edge →' : 'Next chapter →';
   const arrived = recap ? route.node_ids.length - 1 : Math.max(0, chapterIndex + 1);
+  showPeripheralConnections(arrived);
   nodeSet.update(nodeItems.map((node, index) => ({
     id: node.id, color: { background: index <= arrived ? '#e7f2e9' : '#f7f8f3', border: index === arrived ? '#22594d' : '#b7cdbd' },
     borderWidth: index === arrived ? 3 : 2,
@@ -196,6 +227,7 @@ function render() {
       });
     }
   }
+  requestAnimationFrame(fit);
 }
 byId('back').onclick = () => { pause(); chapterIndex = Math.max(-1, chapterIndex - 1); render(); };
 byId('next').onclick = () => { pause(); chapterIndex = chapterIndex === story.chapters.length ? -1 : chapterIndex + 1; render(); };

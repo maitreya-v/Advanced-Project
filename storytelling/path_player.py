@@ -2,7 +2,7 @@
 import json
 
 from .data import ROOT
-from .paths import path_snapshot
+from .paths import path_snapshot, peripheral_snapshot
 
 
 def path_player_html(story: dict, snapshot: dict, route: dict) -> str:
@@ -12,6 +12,7 @@ def path_player_html(story: dict, snapshot: dict, route: dict) -> str:
     validator(story, snapshot, route)
     template = (ROOT / "storytelling" / "path_player.html").read_text(encoding="utf-8")
     library = (ROOT / "lib" / "vis-9.1.2" / "vis-network.min.js").read_text(encoding="utf-8")
-    payload = json.dumps({"story": story, "graph": path_snapshot(snapshot, route)}, ensure_ascii=False)
+    payload = json.dumps({"story": story, "graph": path_snapshot(snapshot, route),
+                          "peripheral": peripheral_snapshot(snapshot, route)}, ensure_ascii=False)
     payload = payload.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
     return template.replace("/* VIS_LIBRARY */", library).replace("/* PATH_DATA */", payload)

@@ -2,7 +2,7 @@
 
 This checkout combines GitHub `maitreya-v/Advanced-Project` at `c5b06d3` with the local `Deploy_AP` storytelling application. It preserves the GitHub literature corpus, validation panels, directed route suggestions and graph explorer, alongside local Qwen narration, saved stories, offline exports and evaluation tools.
 
-Read [the reconciliation report](docs/SYNC_REPORT.md), [the directed-path specification](docs/DIRECTED_PATH_STORY_SPEC.md), [the implementation plan](docs/IMPLEMENTATION_PLAN.md), and [the current edge-reasoning format](docs/EDGE_REASONING_SPEC.md). **Path story** implements endpoint selection, bounded route enumeration, concise reasons with fictional examples, and isolated step-by-step playback. Later comparison and study extensions remain in the plan.
+Read [the reconciliation report](docs/SYNC_REPORT.md), [the directed-path specification](docs/DIRECTED_PATH_STORY_SPEC.md), [the implementation plan](docs/IMPLEMENTATION_PLAN.md), and [the current edge-reasoning format](docs/EDGE_REASONING_SPEC.md). **Path story** implements endpoint selection, bounded route enumeration, concise reasons with fictional examples, and step-by-step playback with peripheral connections around the current node. Later comparison and study extensions remain in the plan.
 
 ## Run the dashboard
 
@@ -31,7 +31,7 @@ Click **Find directed routes** to open **2. Routes and stories**. Choose a route
 
 For the 2026 age-8 Diagnosis Status to Quality of Life example, all eight eligible simple routes within five edges are listed. Direct routes count as valid options; cycles are not repeatedly traversed. Search limits are explicit when discovery is incomplete.
 
-Selecting a route removes every unrelated node and edge from the player. Start, intermediate concepts and End appear in order. Each chapter advances exactly one directed relationship; visited edges remain visible. Next, Back, Replay, Play/Pause and the breadcrumb run inside the player without new model requests. Width continues to represent authored strength; glow marks the current step.
+Selecting a route keeps the ordered chain prominent. At each step, its current node also shows every directly connected node outside the selected chain, with smaller boxes and dashed gray arrows. Peripheral links retain their original direction in the tooltip; they are context, not extra steps in the narrated chain. Other nodes and connections stay out of the player. Each chapter advances exactly one selected relationship; visited chain edges remain visible. Next, Back, Replay, Play/Pause and the breadcrumb run inside the player without new model requests. Width on the chain continues to represent authored strength; glow marks the current step.
 
 The current format follows the user's revised request: **Cause → Effect · Positive/Negative**, **Reason**, **Example 1**, **Example 2**. Reasons explain a proposed mechanism in one to three sentences; each fictional example is one to three sentences showing a concrete event and consequence. Repeated fox-story and question-writing scenes are removed. Reasons are authored interpretations, not validated causal effects. Original explanations, signs, strengths and review observations remain inspectable separately.
 
@@ -65,6 +65,7 @@ The local endpoint defaults to `http://127.0.0.1:11434`. `OLLAMA_BASE_URL` can s
 - [Standalone ADHD story demo](docs/ADHD-story-demo.html) — the original saved offline demonstration.
 - [Professor brief](docs/ADHD%20Graph%20Storytelling%20Brief.docx) — the original one-page project brief.
 - [Edge-reasoning demo](docs/edge-reasoning-demo.html) and [character-story demo](docs/character-story-demo.html) — saved examples of earlier story formats.
+- [Peripheral-chain example](docs/peripheral-chain-example.html) — an offline 2026 age-8 example. Click “2 · Medication Treatment” in the breadcrumb to see Treatment Adherence and Treatment Side Effects around that chain node for a screenshot.
 
 The current application and tests are included alongside these deliverables. Python environments, downloaded model weights, runtime logs and local backup folders remain outside the repository.
 

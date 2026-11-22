@@ -104,6 +104,20 @@ def path_snapshot(snapshot: dict, route: dict) -> dict:
     return result
 
 
+def peripheral_snapshot(snapshot: dict, route: dict) -> dict:
+    """Direct neighbors of the route, excluding alternate links within the route."""
+    route_edges(snapshot, route)
+    selected = set(route["node_ids"])
+    edges = [deepcopy(edge) for edge in snapshot["edges"]
+             if (edge["from"] in selected) != (edge["to"] in selected)]
+    neighbors = {endpoint for edge in edges for endpoint in (edge["from"], edge["to"])
+                 if endpoint not in selected}
+    return {
+        "nodes": [deepcopy(node) for node in snapshot["nodes"] if node["id"] in neighbors],
+        "edges": edges,
+    }
+
+
 def attach_path_review(snapshot: dict, edges: list[dict], root: Path = ROOT) -> list[dict]:
     result = deepcopy(edges)
     folder = root / f"validation_{snapshot['year']}_age{snapshot['age']}"

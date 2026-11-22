@@ -13,7 +13,7 @@ from storytelling.path_story import (
     ReasoningDraft, baseline_path_story, generate_path_story, load_path_story,
     validate_draft, validate_path_story,
 )
-from storytelling.paths import attach_path_review, discover_routes, path_snapshot, route_edges
+from storytelling.paths import attach_path_review, discover_routes, path_snapshot, peripheral_snapshot, route_edges
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -86,6 +86,22 @@ def test_isolated_graph_contains_exact_route_and_preserves_width(snapshot, route
     originals = {edge["id"]: edge for edge in snapshot["edges"]}
     assert all(edge["width"] == originals[edge["id"]]["width"] for edge in isolated["edges"])
     isolated["nodes"][0]["label"] = "Changed"
+    assert all(node["label"] != "Changed" for node in snapshot["nodes"])
+
+
+def test_peripheral_graph_contains_direct_neighbors_without_alternate_route_edges(snapshot, route):
+    peripheral = peripheral_snapshot(snapshot, route)
+    route_nodes = set(route["node_ids"])
+    expected = [edge for edge in snapshot["edges"]
+                if (edge["from"] in route_nodes) != (edge["to"] in route_nodes)]
+    assert [edge["id"] for edge in peripheral["edges"]] == [edge["id"] for edge in expected]
+    assert {node["id"] for node in peripheral["nodes"]} == {
+        endpoint for edge in expected for endpoint in (edge["from"], edge["to"])
+        if endpoint not in route_nodes
+    }
+    assert any(edge["from"] == "Medication Treatment" and edge["to"] == "Treatment Side Effects"
+               for edge in peripheral["edges"])
+    peripheral["nodes"][0]["label"] = "Changed"
     assert all(node["label"] != "Changed" for node in snapshot["nodes"])
 
 
@@ -311,12 +327,14 @@ def test_negated_guarantee_is_not_mistaken_for_a_promise_and_names_stay_consiste
         validate_path_story(mixed, snapshot, selected)
 
 
-def test_export_embeds_only_selected_graph_and_escapes_script_text(snapshot, route):
+def test_export_embeds_route_and_peripheral_graph_and_escapes_script_text(snapshot, route):
     story = baseline_path_story(snapshot, route)
     story["title"] = "</script><script>alert('test')</script>"
     exported = path_player_html(story, snapshot, route)
     payload = json.loads(exported.split("const DATA = ", 1)[1].split(";\nconst story", 1)[0])
     assert len(payload["graph"]["nodes"]) == 6 and len(payload["graph"]["edges"]) == 5
+    assert len(payload["peripheral"]["nodes"]) > 0
+    assert any(edge["to"] == "Treatment Side Effects" for edge in payload["peripheral"]["edges"])
     assert payload["story"]["title"] == story["title"]
     assert story["title"] not in exported
     assert "/* VIS_LIBRARY */" not in exported
@@ -329,7 +347,7 @@ def test_cli_export_handles_path_story(snapshot, route, tmp_path):
     saved = save_story(baseline_path_story(snapshot, route), tmp_path)
     output = export_saved_story(saved, tmp_path / "playable.html")
     assert output.is_file()
-    assert "Only the selected path is shown" in output.read_text()
+    assert "peripheral nodes" in output.read_text()
 
 
 def test_legacy_story_can_still_export_but_cannot_be_reused_as_new_style(snapshot, tmp_path):
