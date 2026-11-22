@@ -30,6 +30,8 @@ h1 { font: 600 25px/1.3 Georgia, serif; margin: 8px 0; }
 .line { display: inline-block; width: 17px; border-top: 3px solid #48a88d; vertical-align: middle; margin-right: 5px; }
 .minus { border-color: #cf7b8a; }
 .peripheral-line { border-top: 2px dashed #9eaa9e; }
+.context-links { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px 14px; max-height: 100px; overflow-y: auto; }
+.context-link { font-size: 11px; color: #52675c; background: #f1f4ee; border: 1px dashed #b1beb1; border-radius: 6px; padding: 3px 7px; }
 .reading { padding: 24px 28px; min-height: 440px; max-height: 530px; overflow-y: auto; background: #fffefb; }
 h2 { font: 600 24px/1.3 Georgia, serif; margin: 10px 0 18px; color: #284a3e; }
 #narration { font: 17px/1.9 Georgia, serif; color: #405349; white-space: pre-line; }
@@ -62,6 +64,7 @@ summary { cursor: pointer; font-weight: 650; color: #3d7767; }
     <section class="canvas" aria-label="Selected route and peripheral connections">
       <div class="graph-tools"><span id="context-label"></span><button id="fit">Fit graph</button></div>
       <div id="graph" aria-label="Directed route with direct neighbors of the focused node"></div>
+      <div id="context-links" class="context-links" aria-label="Directed peripheral connections"></div>
       <div class="legend"><span><i class="line"></i>Positive sign</span><span><i class="line minus"></i>Negative sign</span><span><i class="line peripheral-line"></i>Peripheral connection</span><span>Width = authored strength · Glow = current step</span></div>
     </section>
     <article class="reading" id="reading" aria-live="polite">
@@ -148,6 +151,10 @@ function showPeripheralConnections(focusIndex) {
     title: `Peripheral connection (outside the selected path)\n${edge.title || `${edge.from} → ${edge.to}`}`,
   })));
   byId('context-label').textContent = `${nearbyIds.length} peripheral ${nearbyIds.length === 1 ? 'node' : 'nodes'} connected to ${focus.id}`;
+  byId('context-links').replaceChildren();
+  nearbyEdges.forEach(edge => {
+    appendText(byId('context-links'), 'span', `${edge.from} → ${edge.to}`, 'context-link');
+  });
 }
 function pause() {
   playing = false;
