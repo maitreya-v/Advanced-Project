@@ -21,6 +21,7 @@ RUNTIME_FILES = (
 RUNTIME_DIRECTORIES = (
     "dashboard_graph_component",
     "dashboard_validation_popup",
+    "dashboard_v2_viewport",
     "storytelling",
     "lib",
     "stories",
@@ -59,7 +60,8 @@ def stage(output: Path) -> tuple[int, int]:
     for name in RUNTIME_FILES:
         add(ROOT / name)
     for source in ROOT.glob("*.py"):
-        add(source)
+        if source.name != "streamlit_year_age_graph_explorer.py":
+            add(source)
     for directory in RUNTIME_DIRECTORIES:
         for relative in sorted(tracked):
             if relative.is_relative_to(directory):
