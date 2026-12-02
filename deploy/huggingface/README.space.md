@@ -6,7 +6,7 @@ colorTo: purple
 sdk: docker
 app_port: 7860
 fullWidth: true
-short_description: Explore ADHD graph snapshots and validation in Dashboard 2.0.
+short_description: Explore ADHD graphs and validation in Dashboard 2.0.
 ---
 
 # ADHD Causal Network
