@@ -1,4 +1,4 @@
-"""Compact ADHD Explorer. Run with: python -m streamlit run Dashboard_2_0.py."""
+"""ChronoCausal dashboard. Run with: python -m streamlit run Dashboard_2_0.py."""
 import html
 from pathlib import Path
 
@@ -17,7 +17,7 @@ from dashboard_v2_chains import (
 
 ROOT = Path(__file__).resolve().parent
 viewport_component = components.declare_component("dashboard_v2_viewport", path=str(ROOT / "dashboard_v2_viewport"))
-st.set_page_config(page_title="ADHD Explorer · Dashboard 2.0", layout="wide", initial_sidebar_state="collapsed")
+st.set_page_config(page_title="ChronoCausal", layout="wide", initial_sidebar_state="collapsed")
 st.html("""
 <style>
 :root { --v2-ink:#173248; --v2-muted:#667f91; --v2-line:#dce6eb; }
@@ -85,7 +85,7 @@ iframe { display:block; border:0; }
   .v2-facts { grid-template-columns:repeat(2,1fr); }
 }
 </style>
-<header class="v2-header"><span class="v2-version"></span><h1>ADHD Explorer</h1></header>
+<header class="v2-header"><span class="v2-version"></span><h1>ChronoCausal</h1></header>
 """)
 
 

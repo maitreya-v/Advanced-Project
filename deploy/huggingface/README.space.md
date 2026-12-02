@@ -1,5 +1,5 @@
 ---
-title: ADHD Causal Network
+title: ChronoCausal
 emoji: 🧠
 colorFrom: blue
 colorTo: purple
@@ -9,7 +9,7 @@ fullWidth: true
 short_description: Explore ADHD graphs, evidence, and story chains.
 ---
 
-# ADHD Causal Network
+# ChronoCausal
 
 Dashboard 2.0 runs from `Dashboard_2_0.py` on the GitHub `main` branch. Choose a
 year, age, and edge-strength threshold to explore the graph. Click an edge to
