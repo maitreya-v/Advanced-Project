@@ -6,16 +6,16 @@ colorTo: purple
 sdk: docker
 app_port: 7860
 fullWidth: true
-short_description: Explore directed ADHD graph snapshots and path stories.
+short_description: Explore ADHD graph snapshots and validation in Dashboard 2.0.
 ---
 
 # ADHD Causal Network
 
-The combined dashboard runs from `Dashboard.py`. Choose a year and age to explore
-the graph, validation reports, and directed path stories.
+Dashboard 2.0 runs from `Dashboard_2_0.py`. Choose a year, age, and edge-strength
+threshold to explore the graph. Click an edge to inspect its validation and
+research references in the Snapshot panel.
 
-Story examples are available without a model server. Generating new examples with
-local Qwen requires an Ollama server on the same host; this hosted Space does not
-include one. Saved stories and authored examples remain available.
+The chain workspace in Dashboard 2.0 is reserved for a future version. The
+combined dashboard and its Path story code remain in the source repository.
 
 Source: https://github.com/maitreya-v/Advanced-Project/tree/codex/all-project-work

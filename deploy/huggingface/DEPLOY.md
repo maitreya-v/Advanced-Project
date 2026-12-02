@@ -1,4 +1,4 @@
-# Deploy the combined dashboard to the existing Space
+# Deploy Dashboard 2.0 to the existing Space
 
 Target: https://huggingface.co/spaces/MaitreyaV/adhd-causal-network
 
@@ -29,11 +29,11 @@ from that branch in GitHub Actions.
    `README.md`, and no longer shows the old
    `streamlit_year_age_graph_explorer.py` entrypoint.
 
-The Docker Space starts Streamlit on port 7860. It serves the authored path
-stories without Ollama; live Qwen generation needs a model server on the same
-host and is not provided by this Space. Data saved inside the Space container
-does not survive a rebuild or restart. The old Space commits remain in its
-repository history if a rollback is needed.
+The Docker Space starts `Dashboard_2_0.py` on port 7860. Its chain workspace is
+currently a placeholder. The combined dashboard with Path story remains in the
+repository but is not the Space's default app. Data saved inside the Space
+container does not survive a rebuild or restart. The old Space commits remain
+in its repository history if a rollback is needed.
 
 For a local packaging check (no network or credentials):
 

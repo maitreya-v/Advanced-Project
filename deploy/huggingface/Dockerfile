@@ -12,4 +12,4 @@ ENV HOME=/home/user \
     PYTHONUNBUFFERED=1
 
 EXPOSE 7860
-CMD ["streamlit", "run", "Dashboard.py", "--server.address=0.0.0.0", "--server.port=7860", "--server.headless=true"]
+CMD ["streamlit", "run", "Dashboard_2_0.py", "--server.address=0.0.0.0", "--server.port=7860", "--server.headless=true"]
