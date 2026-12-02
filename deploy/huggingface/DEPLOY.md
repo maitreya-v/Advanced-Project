@@ -1,0 +1,46 @@
+# Deploy Dashboard 2.0 to the existing Space
+
+Target: https://huggingface.co/spaces/MaitreyaV/adhd-causal-network
+
+The Space is a separate repository. Updating GitHub alone does not update it.
+The workflow at `.github/workflows/deploy-huggingface.yml` stages the current
+dashboard, uploads it to the existing Space, and removes the obsolete Space
+files. It runs on pushes to `main` and can be run manually from that branch in
+GitHub Actions.
+
+1. Create a fine-grained Hugging Face token with **write** access to
+   `MaitreyaV/adhd-causal-network` at https://huggingface.co/settings/tokens.
+2. In `maitreya-v/Advanced-Project` on GitHub, open **Settings → Secrets and
+   variables → Actions → New repository secret**. Name it `HF_TOKEN` and paste
+   the token there. Do not put it in a source file or Git remote URL.
+3. Push the local `main` branch to GitHub. This publishes the
+   workflow and triggers **Deploy dashboard to Hugging Face**. The workflow
+   builds a curated Space directory (~377 MiB with the 2026 validation
+   references) before mirroring it to the Hub.
+
+   ```sh
+   git switch main
+   git push origin main
+   ```
+
+4. Watch the GitHub Actions run, then the Space's **Build logs** and **App logs**.
+   Confirm the Space's **Files** tab shows `Dashboard.py`, `Dashboard_2_0.py`,
+   `storytelling/chain_component/`, `dashboard_v2_chains.py`,
+   `dashboard_v2_viewport/`, `Dockerfile`, and the new
+   `README.md`, and no longer shows the old
+   `streamlit_year_age_graph_explorer.py` entrypoint.
+
+The Docker Space starts `Dashboard_2_0.py` from `main` on port 7860. Its Story
+chains workspace offers two scenario routes, step stories, validation, saved
+chains, and exports. Data saved inside the Space container does not survive a
+rebuild or restart; download any chain you need to keep. The old Space commits
+remain in its repository history if a rollback is needed.
+
+For a local packaging check (no network or credentials):
+
+```sh
+python3 deploy/huggingface/build_space.py
+```
+
+The output is `.hf-space-dist/`, which is ignored by Git. It contains only
+tracked app files and local research references needed by the dashboard.

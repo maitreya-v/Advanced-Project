@@ -7,3 +7,4 @@ __pycache__/
 *.tmp
 .env
 /saved_chains/*.json
+.hf-space-dist/
