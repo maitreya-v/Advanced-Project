@@ -1,0 +1,33 @@
+name: Deploy dashboard to Hugging Face
+
+on:
+  push:
+    branches: [codex/all-project-work]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Space credential
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: test -n "$HF_TOKEN" || (echo "Set the HF_TOKEN repository secret first." >&2; exit 1)
+      - name: Stage the dashboard
+        run: python deploy/huggingface/build_space.py
+      - uses: huggingface/hub-sync@v0.3.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: MaitreyaV/adhd-causal-network
+          hf_token: ${{ secrets.HF_TOKEN }}
+          space_sdk: docker
+          subdirectory: .hf-space-dist
+          delete_removed: true

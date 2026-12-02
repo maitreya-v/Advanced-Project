@@ -17,6 +17,8 @@ python -m streamlit run Dashboard.py
 
 Open the local URL printed by Streamlit. **Explore graph** is the default and contains **Snapshot explorer** and **Story paths** tabs. Use the **Workspace** sidebar to open **Path story**, **Story mode** or **Evaluation lab**. On this Mac, `Start Combined Story App.command` uses the existing project environment and port 8502 so the older demo can continue using 8501.
 
+To replace the old Hugging Face Space with this dashboard, follow [the deployment instructions](deploy/huggingface/DEPLOY.md). The GitHub Actions workflow stages only the runtime files and syncs the `codex/all-project-work` branch to `MaitreyaV/adhd-causal-network` after the `HF_TOKEN` secret is configured.
+
 The original GitHub dependency snapshot is preserved in `requirements-research.txt` for reference. The main `requirements.txt` installs the combined dashboard dependencies; optional clustering and CausalChat experiments may need separate environments and their own dependencies.
 
 The explorer attaches the existing snapshot-specific validation reports for 1970, 1990, 2010 and 2026, for ages 8, 32 and 45. **Path story** combines those review decisions with the contextual literature registry while preserving stable relationship IDs. The older comparison-based Story mode retains its separate literature interface.
